@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: calendario_db
+    environment:
+      POSTGRES_DB: calendario
+      POSTGRES_USER: calendario_user
+      POSTGRES_PASSWORD: calendario_pass
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calendario_user -d calendario"]
+      interval: 5s
+      timeout: 5s
+      retries: 8
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: calendario_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://calendario_user:calendario_pass@db:5432/calendario
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

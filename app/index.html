@@ -1,0 +1,169 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Agenda Visual</title>
+  <link rel="stylesheet" href="/static/app.css?v=__STATIC_VERSION__">
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 style="margin:0 0 6px">Mini Agenda Visual</h1>
+          <div>Selecciona un día para ver las actividades a la derecha. Usa el modal para crear/editar.</div>
+          <div id="status" class="badge">Verificando conexión...</div>
+        </div>
+        <div class="hero-actions">
+          <button id="openTheme" type="button" class="ghost">Tema</button>
+          <button id="openPlan" type="button" class="ghost">Plan del día</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <div class="row">
+          <button id="prev" type="button">Anterior Año</button>
+          <strong id="title">Año</strong>
+          <button id="next" type="button">Siguiente Año</button>
+        </div>
+        <div class="row">
+          <button id="today" type="button">Ir a hoy</button>
+          <span id="selected" class="muted"></span>
+        </div>
+      </div>
+      <div class="calendar-layout">
+        <div class="side">
+          <div class="row" style="justify-content:space-between">
+            <div>
+              <div class="side-title">Actividades del día</div>
+              <div id="sideDate" class="muted" style="margin-top:2px"></div>
+            </div>
+            <div class="row">
+              <button id="sideNew" type="button" class="primary">Nuevo</button>
+              <button id="openPlanSide" type="button">Abrir</button>
+            </div>
+          </div>
+          <div id="sideList" class="side-list"></div>
+          <div class="side-detail">
+            <div class="row" style="justify-content:space-between">
+              <strong>Detalle</strong>
+              <div class="row">
+                <button id="sideEdit" type="button">Editar</button>
+                <button id="sideDelete" type="button">Eliminar</button>
+              </div>
+            </div>
+            <div id="sideDetail" class="side-detail-box" style="margin-top:10px">
+              <div class="muted">Selecciona una actividad para ver el detalle.</div>
+            </div>
+          </div>
+        </div>
+        <div id="monthsGrid" class="months-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="planModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-close="planModal"></div>
+    <div class="modal-box" role="document">
+      <div class="modal-head">
+        <div>
+          <div id="planModalTitle" class="modal-title">Plan del día</div>
+          <div id="dayHeader" class="muted"></div>
+        </div>
+        <div class="row">
+          <button id="openTheme2" type="button">Color</button>
+          <button class="close" type="button" data-close="planModal">Cerrar</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="panel">
+            <form id="form">
+              <div class="field">
+                <label>Título</label>
+                <input id="titleInput" maxlength="180" required placeholder="Ej: Terminar propuesta">
+              </div>
+              <div class="field">
+                <label>Detalle</label>
+                <textarea id="detailInput" maxlength="4000" placeholder="Qué harás este día..."></textarea>
+              </div>
+              <div class="field">
+                <label>Horario (opcional)</label>
+                <div class="row">
+                  <input id="startTime" type="time" step="60" style="max-width:160px">
+                  <span class="muted">a</span>
+                  <input id="endTime" type="time" step="60" style="max-width:160px">
+                </div>
+              </div>
+              <div class="field">
+                <label>Color</label>
+                <div class="row">
+                  <input id="itemColor" type="color" value="#be27f5" style="width:64px; height:44px; padding:0; border-radius:12px">
+                  <input id="itemHex" inputmode="text" maxlength="9" placeholder="#be27f5" style="max-width:180px">
+                  <button id="pickColor" type="button">Elegirâ€¦</button>
+                </div>
+              </div>
+              <div class="row" style="justify-content:space-between; margin-top:6px">
+                <button id="newItem" type="button">Nueva</button>
+                <div class="row">
+                  <button id="cancelEdit" type="button" style="display:none">Cancelar</button>
+                  <button id="saveBtn" class="primary" type="submit">Guardar actividad</button>
+                </div>
+              </div>
+            </form>
+
+            <h3 style="margin:14px 0 8px">Actividades</h3>
+            <div id="list" class="list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="row" style="justify-content:space-between">
+              <h3 style="margin:0">Detalle</h3>
+              <span class="muted" id="detailHint">Selecciona una actividad</span>
+            </div>
+            <div id="detailActions" class="row" style="margin-top:10px; justify-content:flex-end; display:none">
+              <button id="editItem" type="button">Editar</button>
+              <button id="deleteItem" type="button">Eliminar</button>
+            </div>
+            <div id="detail" class="muted" style="margin-top:10px">Haz clic en una actividad para ver el detalle.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="themeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-close="themeModal"></div>
+    <div class="modal-box" role="document" style="width:min(720px, calc(100vw - 24px))">
+      <div class="modal-head">
+        <div id="themeModalTitle" class="modal-title">Tema / Color</div>
+        <button class="close" type="button" data-close="themeModal">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="panel">
+          <div class="row" style="justify-content:space-between">
+            <div class="pill">
+              <span class="swatch" id="swatch"></span>
+              <strong>Color principal</strong>
+            </div>
+            <div id="themeHelp" class="muted">Se guarda en este navegador</div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <input id="themeColor" type="color" value="#be27f5" style="width:64px; height:44px; padding:0; border-radius:12px">
+            <input id="themeHex" inputmode="text" maxlength="9" placeholder="#be27f5" style="max-width:180px">
+            <button id="applyTheme" type="button" class="primary">Aplicar</button>
+            <button id="resetTheme" type="button">Restablecer</button>
+          </div>
+          <div class="muted" style="margin-top:10px">Tip: pega un HEX como <strong>#0ea5e9</strong> o usa el selector.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/static/app.js?v=__STATIC_VERSION__" defer></script>
+</body>
+</html>
+
